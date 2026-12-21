@@ -36,7 +36,8 @@ These show on the site with a **yellow highlight** until you change them in
 
 Also still to decide:
 
-- [ ] Brand colours (top of [`src/app/globals.css`](src/app/globals.css); emerald green for now)
+- [x] Brand colours: Devtale navy `#1D2E62` and turquoise `#34C2D5` from the visiting card, plus a
+      complementary green `#13865A` (all in [`src/app/globals.css`](src/app/globals.css))
 - [ ] Logo (placeholder leaf in [`src/components/Header.tsx`](src/components/Header.tsx))
 - [ ] Domain (free `*.vercel.app` address for now; `greenjobsbd.com` later)
 
@@ -51,7 +52,7 @@ Also still to decide:
 | `src/lib/data.ts` | Reads listings from Supabase (cached for a few minutes) |
 | `src/content/posts.ts` | Blog articles |
 | `supabase/schema.sql` | Database tables and security rules: run once in the Supabase SQL Editor |
-| `data-templates/` | CSV templates for bulk-importing listings |
+| `data-templates/` | CSV templates for bulk-importing jobs, courses, scholarships, tenders and events |
 
 ## Sections
 
@@ -60,7 +61,31 @@ Also still to decide:
 | Jobs & internships, Skills & training, Scholarships | Working (from Supabase) |
 | Talent pool sign-up, newsletter, contact | Working (saves to Supabase) |
 | About, Work with us, Blog | Working |
-| Talent profiles, Tenders, Conferences, Employer posting | Preview pages until the public launch |
+| Tenders & procurement, Conferences & events | Working (from Supabase) |
+| Employer job posting | Working: submissions wait in Supabase until approved |
+| Talent profiles with CV upload | Preview page until user accounts are added |
+
+## Design inspiration
+
+The layout borrows common patterns from established job sites. Only the ideas were reused, not their
+code, artwork, text or branding.
+
+| Feature here | Inspired by | What we took |
+| --- | --- | --- |
+| Search-first home page with **keyword + location** boxes | [Glassdoor](https://www.glassdoor.com), [Indeed](https://www.indeed.com) | Putting job search at the top of the home page, with two side-by-side fields |
+| **Popular searches** under the search box | Glassdoor, Indeed | One-click shortcuts for common searches (Solar, ESG, Climate…) |
+| **Filter sidebar** (sector, job type, experience) and **sort** (most recent / closing soonest) | Glassdoor, LinkedIn Jobs | Filters beside the results; every filter is in the link so searches can be shared |
+| **Job cards** with company initials, salary, "New" and "Closing soon" tags | Glassdoor | Compact cards that show the key facts without opening the job |
+| **Job page** with a summary box (salary, type, deadline…) and **Similar jobs** | Glassdoor, LinkedIn Jobs | Overview panel beside the description; related roles underneath |
+| **Browse by sector** tiles with job counts | [Bdjobs](https://www.bdjobs.com) | Category tiles with counts, familiar to job seekers in Bangladesh |
+| **Post a job** in three steps, reviewed before going live | Glassdoor / Indeed employer pages | Simple employer form with a clear "what happens next" |
+| Structured data for **Google for Jobs** | Google's [JobPosting guidelines](https://developers.google.com/search/docs/appearance/structured-data/job-posting) | Jobs can show up in Google's job search results |
+
+## Approving employer jobs
+
+Jobs sent through **Post a job** land in Supabase → Table Editor → `job_submissions` with status
+`pending`. Check it, then change `status` to `approved`; it's copied into `jobs` and appears on the site
+within about 5 minutes. Use `rejected` (and a `review_note`) for ones you don't publish.
 
 ## Scripts
 

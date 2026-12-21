@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { mainNav, moreNav, site } from "@/lib/site";
+import { mainNav, moreNav } from "@/lib/site";
 
 export function Header() {
   const [open, setOpen] = useState(false);
@@ -11,19 +11,19 @@ export function Header() {
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
       <div className="container-page flex h-16 items-center justify-between gap-4">
-        <Link href="/" className="flex items-center gap-2 font-bold text-brand-800" onClick={close}>
+        <Link href="/" className="flex items-center gap-2 font-bold text-navy-800" onClick={close}>
           <Logo />
-          <span className="text-lg">{site.name}</span>
+          <span className="text-lg"><span className="text-brand-600">Green</span>Jobs<span className="text-teal-600">BD</span></span>
         </Link>
 
         <nav className="hidden items-center gap-5 text-sm font-medium lg:flex" aria-label="Main">
           {mainNav.map((item) => (
-            <Link key={item.href} href={item.href} className="text-slate-700 hover:text-brand-700">
+            <Link key={item.href} href={item.href} className="text-navy-800 hover:text-brand-700">
               {item.label}
             </Link>
           ))}
           <Link href="/employers" className="btn-primary">
-            For employers
+            Post a job
           </Link>
         </nav>
 

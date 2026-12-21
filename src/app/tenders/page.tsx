@@ -1,42 +1,49 @@
 import type { Metadata } from "next";
-import { DemoBanner } from "@/components/DemoBanner";
+import Link from "next/link";
+import { CompanyAvatar } from "@/components/CompanyAvatar";
 import { PageHeader } from "@/components/PageHeader";
+import { formatDate, getTenders } from "@/lib/data";
+import { categoryLabel } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Green tenders and procurement",
-  description: "Green tenders and procurement notices in Bangladesh, in one place.",
+  title: "Green tenders and procurement in Bangladesh",
+  description: "Green tenders, RFPs, RFQs and expressions of interest from government, development partners and companies in Bangladesh.",
 };
 
-// DEMO PAGE: example rows only. Becomes a real database-driven list in February 2027.
-const examples = [
-  { title: "Supply and installation of rooftop solar systems (example)", buyer: "Example public agency", type: "Tender", closes: "15 Feb 2027" },
-  { title: "Energy audit services for garment factories (example)", buyer: "Example industry association", type: "Request for proposals", closes: "28 Feb 2027" },
-  { title: "Waste management consultancy (example)", buyer: "Example city corporation", type: "Expression of interest", closes: "10 Mar 2027" },
-];
+export default async function TendersPage() {
+  const tenders = await getTenders();
 
-export default function TendersPage() {
   return (
     <>
-      <DemoBanner what="The green tenders and procurement listing" />
-      <PageHeader title="Tenders & procurement" intro="Green tenders, requests for proposals and procurement notices from government, development partners and companies." />
+      <PageHeader
+        title="Tenders & procurement"
+        intro="Green tenders, requests for proposals and procurement notices from government, development partners and companies."
+      />
       <div className="container-page py-8">
-        <div className="overflow-x-auto rounded-xl border border-slate-200">
-          <table className="w-full text-left text-sm">
-            <thead className="bg-slate-50 text-slate-600">
-              <tr><th className="p-3">Title</th><th className="p-3">Buyer</th><th className="p-3">Type</th><th className="p-3">Closes</th></tr>
-            </thead>
-            <tbody>
-              {examples.map((t) => (
-                <tr key={t.title} className="border-t border-slate-200">
-                  <td className="p-3 font-medium text-slate-900">{t.title}</td>
-                  <td className="p-3">{t.buyer}</td>
-                  <td className="p-3">{t.type}</td>
-                  <td className="p-3">{t.closes}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="grid gap-4">
+          {tenders.map((t) => (
+            <article key={t.id} className="card flex flex-col gap-4 sm:flex-row sm:items-center">
+              <CompanyAvatar name={t.buyer} />
+              <div className="min-w-0 flex-1">
+                <p className="text-sm text-slate-600">{t.buyer}{t.location ? ` · ${t.location}` : ""}</p>
+                <h2 className="text-lg font-semibold text-navy-800">{t.title}</h2>
+                {t.description && <p className="mt-1 text-sm text-slate-700">{t.description}</p>}
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {t.tender_type && <span className="badge bg-navy-50 text-navy-700">{t.tender_type}</span>}
+                  {t.category && <span className="badge">{categoryLabel(t.category)}</span>}
+                </div>
+              </div>
+              <div className="flex shrink-0 items-center gap-3 sm:flex-col sm:items-end">
+                {t.deadline && <p className="text-sm text-slate-600">Closes {formatDate(t.deadline)}</p>}
+                <a href={t.url} target="_blank" rel="noopener noreferrer" className="btn-secondary">View notice ↗</a>
+              </div>
+            </article>
+          ))}
+          {tenders.length === 0 && <p className="text-slate-600">No open tenders right now. Check back soon.</p>}
         </div>
+        <p className="mt-8 text-sm text-slate-600">
+          Publishing a green tender? <Link href="/work-with-us" className="text-brand-700 underline">Send it to us</Link> and we&apos;ll list it.
+        </p>
       </div>
     </>
   );

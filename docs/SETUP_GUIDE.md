@@ -93,8 +93,12 @@ greenjobsbd/
 ### 3.2 Create the tables
 1. In the left sidebar, open **SQL Editor** → **New query**.
 2. Open `supabase/schema.sql` in VS Code, copy all of it, paste it into the editor, and click **Run**.
-3. Open **Table Editor**. You should see six tables: `jobs`, `courses`, `scholarships`,
-   `signups`, `newsletter_subscribers`, `contact_messages`. Each shows **RLS enabled**.
+3. Open **Table Editor**. You should see nine tables: `jobs`, `courses`, `scholarships`, `tenders`,
+   `events`, `job_submissions`, `signups`, `newsletter_subscribers`, `contact_messages`.
+   Each shows **RLS enabled**.
+
+> **Updating later:** when the code gets new database features, `schema.sql` is updated too. Just run
+> the whole file again. It only adds what's missing and never deletes your data.
 
 What the security rules do: visitors can **read** published listings and **add** form entries, but can
 never read anyone's sign-up details. You, logged into the dashboard, can see and edit everything.
@@ -147,6 +151,9 @@ git push                   # upload to GitHub
 If Git asks you to sign in, a browser window opens; sign in to GitHub and approve.
 If it says "Please tell me who you are", run once:
 `git config --global user.name "Your Name"` and `git config --global user.email "you@example.com"`.
+
+**Using GitHub Desktop instead:** open the repository, type a summary in the bottom-left box, click
+**Commit to main**, then **Push origin**. It does exactly the same as the commands above.
 
 Tip: VS Code's **Source Control** panel (the branch icon on the left) does the same with buttons.
 
@@ -230,9 +237,10 @@ The site works fully on the free `.vercel.app` address, so you can skip this par
 ### Common edits
 | I want to… | Edit |
 | --- | --- |
-| Add/remove jobs, courses, scholarships | Supabase Table Editor (no code) |
+| Add/remove jobs, courses, scholarships, tenders, events | Supabase Table Editor (no code) |
+| Approve a job an employer posted | Supabase → `job_submissions` → set `status` to `approved` (it's copied into `jobs` automatically) |
 | See talent pool, newsletter and contact submissions | Supabase → `signups`, `newsletter_subscribers`, `contact_messages` (Export to CSV from there) |
-| Change colours | top of `src/app/globals.css` |
+| Change colours (Devtale navy, turquoise and green) | top of `src/app/globals.css` |
 | **Replace the yellow-highlighted placeholders** (contact email, Facebook, LinkedIn, Instagram) | the **⚠️ PLACEHOLDERS** block at the top of `src/lib/site.ts` |
 | Change site name, menu, job categories | `src/lib/site.ts` (if you add a category, also add it to the `check` list in `schema.sql` and run that part in Supabase) |
 | Change page text | the page's `page.tsx` under `src/app/` |

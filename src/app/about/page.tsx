@@ -17,7 +17,7 @@ export default function AboutPage() {
       <div className="container-page grid gap-12 py-10 lg:grid-cols-3">
         <div className="space-y-10 lg:col-span-2">
           <section>
-            <h2 className="text-2xl font-bold text-slate-900">Why we exist</h2>
+            <h2 className="text-2xl font-bold text-navy-800">Why we exist</h2>
             <p className="mt-3 text-slate-700">Young people in Bangladesh want work that matters, and the green economy is growing. But three gaps stand in the way:</p>
             <ul className="mt-3 list-disc space-y-2 pl-6 text-slate-700">
               <li><strong>A visibility gap.</strong> Green roles are scattered across many sites, and most don&apos;t say &ldquo;green&rdquo; in the title.</li>
@@ -28,7 +28,7 @@ export default function AboutPage() {
           </section>
 
           <section id="green-job-definition" className="scroll-mt-24">
-            <h2 className="text-2xl font-bold text-slate-900">What counts as a green job?</h2>
+            <h2 className="text-2xl font-bold text-navy-800">What counts as a green job?</h2>
             <p className="mt-3 text-slate-700">We list a role if it meets at least one of these tests:</p>
             <ol className="mt-3 list-decimal space-y-3 pl-6 text-slate-700">
               <li><strong>Green sector:</strong> renewable energy, energy efficiency, green construction, waste and recycling, water, climate-smart agriculture, electric vehicles or eco-tourism.</li>
@@ -39,7 +39,7 @@ export default function AboutPage() {
         </div>
 
         <aside className="card h-fit bg-brand-50">
-          <h2 className="font-semibold text-brand-900">Get involved</h2>
+          <h2 className="font-semibold text-navy-800">Get involved</h2>
           <ul className="mt-3 space-y-2 text-sm">
             <li><Link href="/talent-pool" className="text-brand-700 hover:underline">Join the talent pool</Link></li>
             <li><Link href="/employers" className="text-brand-700 hover:underline">Post green jobs</Link></li>

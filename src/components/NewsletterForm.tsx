@@ -22,9 +22,9 @@ export function NewsletterForm({ dark = false }: { dark?: boolean }) {
           type="email"
           required
           placeholder="you@example.com"
-          className={`input ${dark ? "border-brand-700 bg-brand-800 text-white placeholder:text-brand-300" : ""}`}
+          className={`input ${dark ? "border-navy-700 bg-navy-800 text-white placeholder:text-navy-200" : ""}`}
         />
-        <button type="submit" className={dark ? "btn bg-white text-brand-800 hover:bg-brand-100" : "btn-primary"} disabled={pending}>
+        <button type="submit" className={dark ? "btn bg-teal-400 text-navy-900 hover:bg-teal-300" : "btn-primary"} disabled={pending}>
           {pending ? "Saving…" : "Subscribe"}
         </button>
       </div>

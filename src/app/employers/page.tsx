@@ -1,39 +1,56 @@
 import type { Metadata } from "next";
-import { ContactForm } from "@/components/ContactForm";
-import { DemoBanner } from "@/components/DemoBanner";
+import Link from "next/link";
+import { JobSubmitForm } from "@/components/JobSubmitForm";
 import { PageHeader } from "@/components/PageHeader";
-import { jobCategories, jobTypes } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "For employers: post green jobs",
-  description: "Post green jobs and internships on GreenJobsBD and reach green-ready talent in Bangladesh.",
+  title: "For employers: post a green job",
+  description: "Post green jobs and internships on GreenJobsBD for free during our launch, and reach green-ready talent across Bangladesh.",
 };
+
+const steps = [
+  { n: "1", title: "Submit your job", text: "Fill in the form. It takes about 5 minutes." },
+  { n: "2", title: "We review it", text: "Our team checks every job within 1 working day." },
+  { n: "3", title: "It goes live", text: "Your job appears on GreenJobsBD and in our weekly email." },
+];
 
 export default function EmployersPage() {
   return (
     <>
-      <DemoBanner what="Self-service job posting" />
-      <PageHeader title="For employers" intro="Reach students and graduates who want to build careers in Bangladesh's green economy. Posting is free during our launch period." />
-      <div className="container-page grid gap-12 py-10 lg:grid-cols-2">
-        <section>
-          <h2 className="text-xl font-bold text-slate-900">Preview: post a job</h2>
-          <p className="mt-1 text-sm text-slate-600">This form is a preview. Until it goes live, send us your job with the form on the right and we&apos;ll post it for you.</p>
-          <fieldset disabled className="mt-5 grid gap-4 opacity-70">
-            <div><label className="label">Job title</label><input className="input" placeholder="e.g. Solar Site Engineer" /></div>
-            <div><label className="label">Organisation</label><input className="input" /></div>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div><label className="label">Category</label><select className="input">{jobCategories.map((c) => <option key={c.value}>{c.label}</option>)}</select></div>
-              <div><label className="label">Type</label><select className="input">{jobTypes.map((t) => <option key={t}>{t}</option>)}</select></div>
+      <PageHeader
+        title="Post a green job"
+        intro="Reach students and graduates who want to build careers in Bangladesh's green economy. Posting is free during our launch period."
+      />
+      <div className="container-page py-10">
+        <ol className="grid gap-4 md:grid-cols-3">
+          {steps.map((s) => (
+            <li key={s.n} className="card flex gap-4">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-teal-100 font-bold text-teal-700">{s.n}</span>
+              <div>
+                <h2 className="font-semibold text-navy-800">{s.title}</h2>
+                <p className="text-sm text-slate-600">{s.text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+
+        <div className="mt-10 grid gap-10 lg:grid-cols-3">
+          <section className="card lg:col-span-2">
+            <JobSubmitForm />
+          </section>
+          <aside className="space-y-4 text-sm text-slate-700">
+            <div className="card bg-brand-50">
+              <h2 className="font-semibold text-navy-800">What counts as a green job?</h2>
+              <p className="mt-2">Roles in green sectors, roles whose main tasks reduce environmental harm (such as ESG, compliance or energy efficiency), and roles on climate or environment programmes.</p>
+              <Link href="/about#green-job-definition" className="mt-2 inline-block font-semibold text-brand-700 hover:underline">Our full definition →</Link>
             </div>
-            <div><label className="label">Description</label><textarea rows={4} className="input" /></div>
-            <button className="btn-primary justify-self-start">Submit for review</button>
-          </fieldset>
-        </section>
-        <section className="card">
-          <h2 className="text-xl font-bold text-slate-900">Send us your job now</h2>
-          <p className="mt-1 text-sm text-slate-600">Paste the job details or a link, and we&apos;ll list it within 1 working day.</p>
-          <div className="mt-5"><ContactForm defaultTopic="Post jobs on GreenJobsBD" /></div>
-        </section>
+            <div className="card">
+              <h2 className="font-semibold text-navy-800">Hiring for several roles?</h2>
+              <p className="mt-2">We also help with green hiring and team training.</p>
+              <Link href="/work-with-us" className="mt-2 inline-block font-semibold text-brand-700 hover:underline">Work with us →</Link>
+            </div>
+          </aside>
+        </div>
       </div>
     </>
   );

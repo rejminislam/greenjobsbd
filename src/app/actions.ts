@@ -115,3 +115,57 @@ export async function sendContactMessage(
   }
   return { ok: true, message: "Thanks! We've received your message and will reply within 2 working days." };
 }
+
+const CATEGORY_VALUES = [
+  "renewable-energy", "green-construction", "rmg-sustainability",
+  "esg-green-finance", "climate-smart-agriculture", "ngo-development",
+];
+
+/** Employer job posting. Saved as "pending" until the team approves it in Supabase. */
+export async function submitJob(_prev: FormState, formData: FormData): Promise<FormState> {
+  if (isSpam(formData)) return { ok: true, message: "Thanks! We'll review your job shortly." };
+
+  let applyUrl = text(formData, "apply_url", 300);
+  if (EMAIL_RE.test(applyUrl)) applyUrl = `mailto:${applyUrl}`;
+
+  const deadline = text(formData, "deadline", 10);
+  const row = {
+    organisation: text(formData, "organisation", 150),
+    contact_name: text(formData, "contact_name", 120),
+    contact_email: text(formData, "contact_email", 200).toLowerCase(),
+    contact_phone: text(formData, "contact_phone", 30) || null,
+    title: text(formData, "title", 150),
+    category: text(formData, "category", 40),
+    job_type: text(formData, "job_type", 30) || null,
+    experience_level: text(formData, "experience_level", 20) || null,
+    location: text(formData, "location", 100) || null,
+    salary: text(formData, "salary", 100) || null,
+    description: text(formData, "description", 5000),
+    apply_url: applyUrl,
+    deadline: /^\d{4}-\d{2}-\d{2}$/.test(deadline) ? deadline : null,
+  };
+
+  if (row.organisation.length < 2) return { ok: false, message: "Please enter your organisation's name." };
+  if (row.contact_name.length < 2) return { ok: false, message: "Please enter your name." };
+  if (!EMAIL_RE.test(row.contact_email)) return { ok: false, message: "Please enter a valid email address." };
+  if (row.title.length < 3) return { ok: false, message: "Please enter the job title." };
+  if (!CATEGORY_VALUES.includes(row.category)) return { ok: false, message: "Please choose a sector." };
+  if (row.description.length < 30) return { ok: false, message: "Please add a short job description (at least a few sentences)." };
+  if (!/^(https:\/\/|http:\/\/|mailto:)/.test(row.apply_url))
+    return { ok: false, message: "Please give a link (starting with https://) or an email address for applications." };
+  if (formData.get("consent") !== "on")
+    return { ok: false, message: "Please confirm this is a real vacancy and you may post it." };
+
+  const supabase = getSupabase();
+  if (!supabase) return notReady;
+
+  const { error } = await supabase.from("job_submissions").insert(row);
+  if (error) {
+    console.error("Job submission failed:", error.message);
+    return { ok: false, message: "Something went wrong. Please try again." };
+  }
+  return {
+    ok: true,
+    message: "Thank you! Your job has been sent for review. We'll publish it within 1 working day and email you if we have questions.",
+  };
+}

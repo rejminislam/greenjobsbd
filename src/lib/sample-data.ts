@@ -1,4 +1,4 @@
-import type { Course, Job, Scholarship } from "./types";
+import type { Course, GreenEvent, Job, Scholarship, Tender } from "./types";
 
 // SAMPLE DATA, shown only while Supabase isn't connected yet,
 // so you can see the site working on your computer straight away.
@@ -9,6 +9,8 @@ const created = "2026-12-21T00:00:00Z";
 export const sampleJobs: Job[] = [
   {
     id: "sample-1",
+    salary: "BDT 60,000–80,000 / month",
+    experience_level: "Mid",
     title: "Solar Project Engineer (sample)",
     employer: "Sample Solar Ltd",
     category: "renewable-energy",
@@ -23,6 +25,8 @@ export const sampleJobs: Job[] = [
   },
   {
     id: "sample-2",
+    salary: "Negotiable",
+    experience_level: "Entry",
     title: "ESG Reporting Analyst (sample)",
     employer: "Sample Bank PLC",
     category: "esg-green-finance",
@@ -37,6 +41,8 @@ export const sampleJobs: Job[] = [
   },
   {
     id: "sample-3",
+    salary: null,
+    experience_level: "Mid",
     title: "Sustainability Compliance Officer (sample)",
     employer: "Sample Garments Ltd",
     category: "rmg-sustainability",
@@ -50,6 +56,8 @@ export const sampleJobs: Job[] = [
   },
   {
     id: "sample-4",
+    salary: "BDT 15,000 / month stipend",
+    experience_level: "Entry",
     title: "Climate Resilience Intern (sample)",
     employer: "Sample Development NGO",
     category: "ngo-development",
@@ -99,6 +107,62 @@ export const sampleScholarships: Scholarship[] = [
     description: "Covers tuition, living costs and travel.",
     url: "https://example.com",
     deadline: "2027-03-01",
+    created_at: created,
+  },
+];
+
+export const sampleTenders: Tender[] = [
+  {
+    id: "sample-t1",
+    title: "Supply and installation of rooftop solar systems (sample)",
+    buyer: "Sample Public Agency",
+    tender_type: "Tender",
+    category: "renewable-energy",
+    location: "Dhaka",
+    description: "Example notice that shows how tenders look on the site.",
+    url: "https://example.com",
+    deadline: "2027-02-15",
+    created_at: created,
+  },
+  {
+    id: "sample-t2",
+    title: "Energy audit services for garment factories (sample)",
+    buyer: "Sample Industry Association",
+    tender_type: "RFP",
+    category: "rmg-sustainability",
+    location: "Gazipur",
+    description: null,
+    url: "https://example.com",
+    deadline: "2027-02-28",
+    created_at: created,
+  },
+];
+
+export const sampleEvents: GreenEvent[] = [
+  {
+    id: "sample-e1",
+    title: "Green Job Festival (sample)",
+    organiser: "GreenJobsBD",
+    event_type: "Job fair",
+    location: "University campus, Dhaka",
+    is_online: false,
+    start_date: "2027-04-15",
+    end_date: null,
+    description: "Meet green employers, join skills workshops and get your CV reviewed.",
+    url: null,
+    created_at: created,
+  },
+  {
+    id: "sample-e2",
+    title: "Careers in ESG and green finance (sample webinar)",
+    organiser: "Sample Organisation",
+    event_type: "Webinar",
+    location: null,
+    is_online: true,
+    start_date: "2027-02-10",
+    end_date: null,
+    description: "Hear from sustainable finance professionals about how to get started.",
+    url: "https://example.com",
     created_at: created,
   },
 ];

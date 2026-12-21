@@ -18,7 +18,7 @@ export default function BlogPage() {
         {sorted.map((p) => (
           <article key={p.slug} className="card">
             <p className="text-xs text-slate-500">{formatDate(p.date)}</p>
-            <h2 className="mt-1 text-lg font-semibold text-slate-900">
+            <h2 className="mt-1 text-lg font-semibold text-navy-800">
               <Link href={`/blog/${p.slug}`} className="hover:text-brand-700">{p.title}</Link>
             </h2>
             <p className="mt-2 text-sm text-slate-700">{p.summary}</p>

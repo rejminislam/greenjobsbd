@@ -2,8 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { formatDate, getJob, getOpenJobs } from "@/lib/data";
-import { categoryLabel } from "@/lib/site";
+import { CompanyAvatar } from "@/components/CompanyAvatar";
+import { JobCard, JobFlags } from "@/components/JobCard";
+import { formatDate, getJob, getOpenJobs, getSimilarJobs } from "@/lib/data";
+import { categoryLabel, site } from "@/lib/site";
+import type { Job } from "@/lib/types";
 
 // Pre-build pages for current jobs; new jobs are built on first visit.
 export async function generateStaticParams() {
@@ -15,20 +18,20 @@ export async function generateMetadata(props: PageProps<"/jobs/[id]">): Promise<
   const { id } = await props.params;
   const job = await getJob(id);
   if (!job) return { title: "Job not found" };
+  const description =
+    job.description?.slice(0, 160) ?? `${job.title} at ${job.employer}, ${job.location ?? "Bangladesh"}.`;
   return {
     title: `${job.title} at ${job.employer}`,
-    description: job.description?.slice(0, 160) ?? `${job.title} at ${job.employer}, ${job.location ?? "Bangladesh"}.`,
+    description,
+    openGraph: { title: `${job.title} at ${job.employer}`, description },
   };
 }
 
 export default function JobPage(props: PageProps<"/jobs/[id]">) {
   return (
-    <div className="container-page py-10">
-      <Link href="/jobs" className="text-sm font-semibold text-brand-700 hover:underline">← All jobs</Link>
-      <Suspense fallback={<p className="mt-6 text-slate-500">Loading job…</p>}>
-        <JobDetails params={props.params} />
-      </Suspense>
-    </div>
+    <Suspense fallback={<p className="container-page py-10 text-slate-500">Loading job…</p>}>
+      <JobDetails params={props.params} />
+    </Suspense>
   );
 }
 
@@ -36,41 +39,127 @@ async function JobDetails({ params }: { params: PageProps<"/jobs/[id]">["params"
   const { id } = await params;
   const job = await getJob(id);
   if (!job) notFound();
+  const similar = await getSimilarJobs(job);
 
   return (
-    <article className="mt-6 grid gap-8 lg:grid-cols-3">
-      <div className="lg:col-span-2">
-        <span className="badge">{categoryLabel(job.category)}</span>
-        <h1 className="mt-3 text-3xl font-bold text-slate-900">{job.title}</h1>
-        <p className="mt-2 text-lg text-slate-700">{job.employer}</p>
-        {job.description && (
-          <div className="mt-6 whitespace-pre-line leading-relaxed text-slate-700">{job.description}</div>
-        )}
+    <>
+      <JobPostingSchema job={job} />
+      <section className="border-b border-slate-200 bg-navy-50">
+        <div className="container-page py-8">
+          <Link href="/jobs" className="text-sm font-semibold text-brand-700 hover:underline">← All jobs</Link>
+          <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-center">
+            <CompanyAvatar name={job.employer} size="lg" />
+            <div className="flex-1">
+              <p className="text-slate-600">{job.employer}</p>
+              <h1 className="text-2xl font-bold text-navy-800 sm:text-3xl">{job.title}</h1>
+              <p className="text-slate-600">{job.location ?? "Bangladesh"}</p>
+            </div>
+            <div className="flex flex-col items-start gap-2 sm:items-end">
+              <JobFlags job={job} />
+              <ApplyButton job={job} />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div className="container-page grid gap-8 py-8 lg:grid-cols-3">
+        <article className="lg:col-span-2">
+          <h2 className="text-lg font-semibold text-navy-800">About the role</h2>
+          {job.description ? (
+            <div className="mt-3 whitespace-pre-line leading-relaxed text-slate-700">{job.description}</div>
+          ) : (
+            <p className="mt-3 text-slate-600">See the full description on the employer&apos;s site.</p>
+          )}
+        </article>
+
+        <aside className="card h-fit">
+          <h2 className="font-semibold text-navy-800">Job overview</h2>
+          <dl className="mt-3 grid gap-3 text-sm">
+            <Row label="Sector" value={categoryLabel(job.category)} />
+            <Row label="Job type" value={job.job_type} />
+            <Row label="Experience" value={job.experience_level ? `${job.experience_level} level` : null} />
+            <Row label="Salary" value={job.salary ?? "Not stated"} />
+            <Row label="Location" value={job.location} />
+            <Row label="Apply by" value={formatDate(job.deadline) ?? "Open until filled"} />
+            <Row label="Posted" value={formatDate(job.created_at)} />
+            <Row label="Source" value={job.source} />
+          </dl>
+          <ApplyButton job={job} full />
+          <p className="mt-3 text-xs text-slate-500">
+            You apply directly with the employer. {site.name} never asks for payment to apply.
+          </p>
+        </aside>
       </div>
-      <aside className="card h-fit">
-        <dl className="grid gap-3 text-sm">
-          <Row label="Location" value={job.location} />
-          <Row label="Type" value={job.job_type} />
-          <Row label="Deadline" value={formatDate(job.deadline) ?? "Open until filled"} />
-          <Row label="Source" value={job.source} />
-        </dl>
-        <a href={job.apply_url} target="_blank" rel="noopener noreferrer" className="btn-primary mt-5 w-full py-3">
-          Apply on employer&apos;s site
-        </a>
-        <p className="mt-3 text-xs text-slate-500">
-          You&apos;ll apply directly with the employer. GreenJobsBD never asks for payment to apply.
-        </p>
-      </aside>
-    </article>
+
+      {similar.length > 0 && (
+        <section className="container-page pb-4">
+          <h2 className="text-xl font-bold text-navy-800">Similar green jobs</h2>
+          <div className="mt-4 grid gap-4 md:grid-cols-2">
+            {similar.map((j) => <JobCard key={j.id} job={j} />)}
+          </div>
+        </section>
+      )}
+    </>
+  );
+}
+
+function ApplyButton({ job, full = false }: { job: Job; full?: boolean }) {
+  return (
+    <a
+      href={job.apply_url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={`btn-primary py-3 ${full ? "mt-5 w-full" : "px-6"}`}
+    >
+      Apply on employer&apos;s site ↗
+    </a>
   );
 }
 
 function Row({ label, value }: { label: string; value: string | null }) {
   if (!value) return null;
   return (
-    <div>
+    <div className="flex justify-between gap-4 border-b border-slate-100 pb-2 last:border-0">
       <dt className="text-slate-500">{label}</dt>
-      <dd className="font-medium text-slate-900">{value}</dd>
+      <dd className="text-right font-medium text-navy-800">{value}</dd>
     </div>
+  );
+}
+
+/**
+ * Structured data so the job can appear in Google's job search results.
+ * https://developers.google.com/search/docs/appearance/structured-data/job-posting
+ */
+function JobPostingSchema({ job }: { job: Job }) {
+  const employmentType: Record<string, string> = {
+    "Full-time": "FULL_TIME", "Part-time": "PART_TIME", Internship: "INTERN",
+    Contract: "CONTRACTOR", Volunteer: "VOLUNTEER",
+  };
+  const remote = job.location?.toLowerCase().includes("remote");
+  const data = {
+    "@context": "https://schema.org",
+    "@type": "JobPosting",
+    title: job.title,
+    description: (job.description ?? `${job.title} at ${job.employer}.`).replace(/\n/g, "<br>"),
+    datePosted: job.created_at.slice(0, 10),
+    ...(job.deadline && { validThrough: `${job.deadline}T23:59:59+06:00` }),
+    ...(job.job_type && employmentType[job.job_type] && { employmentType: employmentType[job.job_type] }),
+    hiringOrganization: { "@type": "Organization", name: job.employer },
+    ...(remote
+      ? { jobLocationType: "TELECOMMUTE", applicantLocationRequirements: { "@type": "Country", name: "Bangladesh" } }
+      : {
+          jobLocation: {
+            "@type": "Place",
+            address: { "@type": "PostalAddress", addressLocality: job.location ?? undefined, addressCountry: "BD" },
+          },
+        }),
+    directApply: false,
+    url: `${site.url}/jobs/${job.id}`,
+  };
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }}
+    />
   );
 }

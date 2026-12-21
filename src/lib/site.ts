@@ -40,7 +40,7 @@ export const mainNav = [
 export const moreNav = [
   { href: "/tenders", label: "Tenders & Procurement" },
   { href: "/conferences", label: "Conferences & Events" },
-  { href: "/employers", label: "For Employers" },
+  { href: "/employers", label: "Post a job" },
   { href: "/work-with-us", label: "Work with us" },
 ];
 
@@ -59,3 +59,14 @@ export function categoryLabel(value: string) {
 }
 
 export const jobTypes = ["Full-time", "Part-time", "Internship", "Contract", "Volunteer"];
+
+export const experienceLevels = ["Entry", "Mid", "Senior"];
+
+// Suggested locations for the job search box (people can still type any place).
+export const popularLocations = [
+  "Dhaka", "Chattogram", "Gazipur", "Narayanganj", "Khulna", "Rajshahi",
+  "Sylhet", "Barishal", "Rangpur", "Mymensingh", "Cox's Bazar", "Remote",
+];
+
+export const tenderTypes = ["Tender", "RFP", "RFQ", "EOI"];
+export const eventTypes = ["Conference", "Job fair", "Webinar", "Workshop", "Training"];
