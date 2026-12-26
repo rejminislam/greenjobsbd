@@ -9,8 +9,12 @@ import { categoryLabel, site } from "@/lib/site";
 import type { Job } from "@/lib/types";
 
 // Pre-build pages for current jobs; new jobs are built on first visit.
+// Next.js needs at least one entry here at build time. If there are no open
+// jobs yet (or the database can't be reached), we return a placeholder id,
+// which getJob() doesn't find, so that page simply shows "not found".
 export async function generateStaticParams() {
   const jobs = await getOpenJobs();
+  if (jobs.length === 0) return [{ id: "no-jobs-yet" }];
   return jobs.slice(0, 100).map((job) => ({ id: job.id }));
 }
 
