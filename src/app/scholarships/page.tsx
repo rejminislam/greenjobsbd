@@ -24,7 +24,7 @@ export default async function ScholarshipsPage() {
               {s.country && <span className="badge bg-slate-100 text-slate-700">{s.country}</span>}
               {s.funding && <span className="badge bg-accent-100 text-accent-700">{s.funding}</span>}
             </div>
-            <h2 className="mt-3 text-lg font-semibold text-navy-800">{s.title}</h2>
+            <h2 className="mt-3 text-lg font-semibold text-ink">{s.title}</h2>
             <p className="text-sm text-slate-600">{s.provider}</p>
             {s.description && <p className="mt-2 flex-1 text-sm text-slate-700">{s.description}</p>}
             <div className="mt-4 flex items-center justify-between gap-3">

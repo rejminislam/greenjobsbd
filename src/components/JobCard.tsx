@@ -12,7 +12,7 @@ export function JobCard({ job }: { job: JobWithFlags }) {
         <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
           <div className="min-w-0">
             <p className="text-sm text-slate-600">{job.employer}</p>
-            <h3 className="text-lg font-semibold leading-snug text-navy-800">
+            <h3 className="text-lg font-semibold leading-snug text-ink">
               {/* The ::after makes the whole card clickable */}
               <Link href={`/jobs/${job.id}`} className="after:absolute after:inset-0 hover:text-brand-700">
                 {job.title}

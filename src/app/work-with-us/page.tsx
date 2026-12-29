@@ -27,7 +27,7 @@ export default function WorkWithUsPage() {
           ))}
         </div>
         <section className="mt-12 max-w-3xl">
-          <h2 className="text-2xl font-bold text-navy-800">Get in touch</h2>
+          <h2 className="text-2xl font-bold text-ink">Get in touch</h2>
           <p className="mt-2 text-slate-700">Send us a message and we&apos;ll reply within 2 working days.</p>
           <div className="mt-6"><ContactForm /></div>
         </section>

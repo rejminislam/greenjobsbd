@@ -81,11 +81,27 @@ code, artwork, text or branding.
 | **Post a job** in three steps, reviewed before going live | Glassdoor / Indeed employer pages | Simple employer form with a clear "what happens next" |
 | Structured data for **Google for Jobs** | Google's [JobPosting guidelines](https://developers.google.com/search/docs/appearance/structured-data/job-posting) | Jobs can show up in Google's job search results |
 
-## Approving employer jobs
+## Accounts and roles
 
-Jobs sent through **Post a job** land in Supabase → Table Editor → `job_submissions` with status
-`pending`. Check it, then change `status` to `approved`; it's copied into `jobs` and appears on the site
-within about 5 minutes. Use `rejected` (and a `review_note`) for ones you don't publish.
+| Role | Signs up at | Can |
+| --- | --- | --- |
+| Job seeker (default) | `/signup` | Search without an account; sign up to apply with a CV (PDF), optional photo and cover letter; follow application status in **My account** |
+| Recruiter | `/signup?as=recruiter` | After an admin approves the account: post jobs (each job is approved by an admin too), see applicants, open CVs, set status |
+| Admin | promoted with SQL (see the setup guide, Part 11) | `/admin`: approve recruiters and jobs, see all accounts, messages, and the 12-hour / 6-hour summaries |
+
+Admins log in at `/admin/login` (there's a small "Admin login" link on the log in page).
+CVs and photos are stored in private Supabase Storage buckets; only the applicant, the recruiter
+they applied to, and admins can open them.
+
+## Approving recruiters and jobs
+
+Use the **Approvals** tab of the admin dashboard (`/admin`). Approved jobs go live straight away.
+The old `job_submissions` table is kept only for history.
+
+## Dark mode
+
+The moon/sun button in the header switches themes and remembers the choice. Dark colours are set
+in the `[data-theme="dark"]` block of `src/app/globals.css`.
 
 ## Scripts
 

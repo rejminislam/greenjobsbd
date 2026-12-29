@@ -54,11 +54,11 @@ export default async function HomePage() {
 
       {/* Browse by sector */}
       <section className="container-page py-12">
-        <h2 className="text-2xl font-bold text-navy-800">Browse by sector</h2>
+        <h2 className="text-2xl font-bold text-ink">Browse by sector</h2>
         <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
           {jobCategories.map((c) => (
             <Link key={c.value} href={`/jobs?category=${c.value}`} className="card flex flex-col justify-between p-4 hover:border-brand-300 hover:shadow-md">
-              <span className="font-semibold text-navy-800">{c.label}</span>
+              <span className="font-semibold text-ink">{c.label}</span>
               <span className="mt-2 text-sm text-brand-700">{counts[c.value]} open {counts[c.value] === 1 ? "job" : "jobs"}</span>
             </Link>
           ))}
@@ -69,7 +69,7 @@ export default async function HomePage() {
       <section className="container-page grid gap-8 pb-12 lg:grid-cols-3">
         <div className="lg:col-span-2">
           <div className="flex items-end justify-between gap-4">
-            <h2 className="text-2xl font-bold text-navy-800">Latest green jobs</h2>
+            <h2 className="text-2xl font-bold text-ink">Latest green jobs</h2>
             <Link href="/jobs" className="text-sm font-semibold text-brand-700 hover:underline">See all {all.length} jobs →</Link>
           </div>
           <div className="mt-6 grid gap-4">
@@ -81,11 +81,11 @@ export default async function HomePage() {
         <aside className="space-y-6">
           {closing.length > 0 && (
             <div className="card">
-              <h2 className="font-bold text-navy-800">Closing soon</h2>
+              <h2 className="font-bold text-ink">Closing soon</h2>
               <ul className="mt-3 divide-y divide-slate-100">
                 {closing.map((j) => (
                   <li key={j.id} className="py-2">
-                    <Link href={`/jobs/${j.id}`} className="font-medium text-navy-800 hover:text-brand-700">{j.title}</Link>
+                    <Link href={`/jobs/${j.id}`} className="font-medium text-ink hover:text-brand-700">{j.title}</Link>
                     <p className="text-xs text-slate-500">{j.employer}</p>
                   </li>
                 ))}
@@ -93,12 +93,12 @@ export default async function HomePage() {
             </div>
           )}
           <div className="card bg-brand-50">
-            <h2 className="font-bold text-navy-800">Get new green jobs by email</h2>
+            <h2 className="font-bold text-ink">Get new green jobs by email</h2>
             <p className="mt-1 text-sm text-slate-700">One short email a week with new jobs, courses and scholarships.</p>
             <div className="mt-4"><NewsletterForm /></div>
           </div>
           <div className="card">
-            <h2 className="font-bold text-navy-800">Let employers find you</h2>
+            <h2 className="font-bold text-ink">Let employers find you</h2>
             <p className="mt-1 text-sm text-slate-700">Join the green talent pool and hear about roles that match your interests.</p>
             <Link href="/talent-pool" className="btn-secondary mt-4">Join the talent pool</Link>
           </div>
@@ -108,7 +108,7 @@ export default async function HomePage() {
       {/* Sections */}
       <section className="bg-navy-50 py-12">
         <div className="container-page">
-          <h2 className="text-2xl font-bold text-navy-800">Everything green, in one place</h2>
+          <h2 className="text-2xl font-bold text-ink">Everything green, in one place</h2>
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {sections.map((s) => (
               <Link key={s.href} href={s.href} className="card hover:border-brand-300 hover:shadow-md">
@@ -123,7 +123,7 @@ export default async function HomePage() {
       {/* What is a green job */}
       <section className="container-page py-12">
         <div className="max-w-3xl">
-          <h2 className="text-2xl font-bold text-navy-800">What counts as a green job?</h2>
+          <h2 className="text-2xl font-bold text-ink">What counts as a green job?</h2>
           <p className="mt-3 text-slate-700">
             Many green roles don&apos;t have &ldquo;green&rdquo; in the title. We list a job if it is in a green sector, if its
             main tasks reduce harm to the environment, or if it is part of a climate or environment programme.
@@ -135,13 +135,13 @@ export default async function HomePage() {
       </section>
 
       {/* Employers */}
-      <section className="bg-brand-700 text-white">
+      <section className="bg-brand-600 text-white">
         <div className="container-page flex flex-col items-start justify-between gap-6 py-12 md:flex-row md:items-center">
           <div>
             <h2 className="text-2xl font-bold">Hiring for green roles?</h2>
-            <p className="mt-2 text-brand-100">Post a job for free during our launch and reach green-ready graduates across Bangladesh.</p>
+            <p className="mt-2 text-white/85">Post a job for free during our launch and reach green-ready graduates across Bangladesh.</p>
           </div>
-          <Link href="/employers" className="btn bg-white px-6 py-3 text-base text-brand-800 hover:bg-brand-100">Post a job</Link>
+          <Link href="/employers" className="btn-light px-6 py-3 text-base">Post a job</Link>
         </div>
       </section>
     </>

@@ -10,9 +10,12 @@ export type Job = {
   location: string | null;
   salary: string | null; // free text, e.g. "BDT 40,000–60,000 / month" or "Negotiable"
   description: string | null;
-  apply_url: string;
+  apply_url: string | null; // null = apply on GreenJobsBD (recruiter jobs)
   deadline: string | null; // "YYYY-MM-DD"
   source: string | null;
+  posted_by: string | null; // recruiter's account id, for jobs posted on the site
+  status?: "pending" | "approved" | "rejected";
+  review_note?: string | null;
   created_at: string;
 };
 
@@ -71,5 +74,44 @@ export type GreenEvent = {
   end_date: string | null;
   description: string | null;
   url: string | null;
+  created_at: string;
+};
+
+export type Role = "applicant" | "recruiter" | "admin";
+
+export type Profile = {
+  id: string;
+  role: Role;
+  email: string | null;
+  full_name: string | null;
+  phone: string | null;
+  university: string | null;
+  field_of_study: string | null;
+  graduation_year: number | null;
+  linkedin_url: string | null;
+  about: string | null;
+  cv_path: string | null;
+  photo_path: string | null;
+  recruiter_status: "pending" | "approved" | "rejected" | null;
+  review_note: string | null;
+  company_name: string | null;
+  company_website: string | null;
+  designation: string | null;
+  created_at: string;
+};
+
+export type ApplicationStatus = "submitted" | "reviewed" | "shortlisted" | "rejected" | "hired";
+
+export type Application = {
+  id: string;
+  job_id: string;
+  applicant_id: string;
+  cover_note: string | null;
+  cv_path: string | null;
+  photo_path: string | null;
+  applicant_name: string | null;
+  applicant_phone: string | null;
+  applicant_email: string | null;
+  status: ApplicationStatus;
   created_at: string;
 };

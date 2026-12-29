@@ -2,7 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { ApplyForm } from "@/components/ApplyForm";
 import { CompanyAvatar } from "@/components/CompanyAvatar";
+import { StatusBadge } from "@/components/StatusBadge";
+import { getCurrentUser } from "@/lib/auth";
+import { createSupabaseServer } from "@/lib/supabase-server";
 import { JobCard, JobFlags } from "@/components/JobCard";
 import { formatDate, getJob, getOpenJobs, getSimilarJobs } from "@/lib/data";
 import { categoryLabel, site } from "@/lib/site";
@@ -55,7 +59,7 @@ async function JobDetails({ params }: { params: PageProps<"/jobs/[id]">["params"
             <CompanyAvatar name={job.employer} size="lg" />
             <div className="flex-1">
               <p className="text-slate-600">{job.employer}</p>
-              <h1 className="text-2xl font-bold text-navy-800 sm:text-3xl">{job.title}</h1>
+              <h1 className="text-2xl font-bold text-ink sm:text-3xl">{job.title}</h1>
               <p className="text-slate-600">{job.location ?? "Bangladesh"}</p>
             </div>
             <div className="flex flex-col items-start gap-2 sm:items-end">
@@ -68,16 +72,26 @@ async function JobDetails({ params }: { params: PageProps<"/jobs/[id]">["params"
 
       <div className="container-page grid gap-8 py-8 lg:grid-cols-3">
         <article className="lg:col-span-2">
-          <h2 className="text-lg font-semibold text-navy-800">About the role</h2>
+          <h2 className="text-lg font-semibold text-ink">About the role</h2>
           {job.description ? (
             <div className="mt-3 whitespace-pre-line leading-relaxed text-slate-700">{job.description}</div>
           ) : (
             <p className="mt-3 text-slate-600">See the full description on the employer&apos;s site.</p>
           )}
+          {!job.apply_url && (
+            <section id="apply" className="card mt-8 scroll-mt-24">
+              <h2 className="text-lg font-semibold text-ink">Apply for this job</h2>
+              <div className="mt-4">
+                <Suspense fallback={<p className="text-slate-500">Loading…</p>}>
+                  <ApplyArea jobId={job.id} />
+                </Suspense>
+              </div>
+            </section>
+          )}
         </article>
 
         <aside className="card h-fit">
-          <h2 className="font-semibold text-navy-800">Job overview</h2>
+          <h2 className="font-semibold text-ink">Job overview</h2>
           <dl className="mt-3 grid gap-3 text-sm">
             <Row label="Sector" value={categoryLabel(job.category)} />
             <Row label="Job type" value={job.job_type} />
@@ -90,14 +104,14 @@ async function JobDetails({ params }: { params: PageProps<"/jobs/[id]">["params"
           </dl>
           <ApplyButton job={job} full />
           <p className="mt-3 text-xs text-slate-500">
-            You apply directly with the employer. {site.name} never asks for payment to apply.
+            {job.apply_url ? "You apply directly with the employer. " : ""}{site.name} never asks for payment to apply.
           </p>
         </aside>
       </div>
 
       {similar.length > 0 && (
         <section className="container-page pb-4">
-          <h2 className="text-xl font-bold text-navy-800">Similar green jobs</h2>
+          <h2 className="text-xl font-bold text-ink">Similar green jobs</h2>
           <div className="mt-4 grid gap-4 md:grid-cols-2">
             {similar.map((j) => <JobCard key={j.id} job={j} />)}
           </div>
@@ -108,6 +122,13 @@ async function JobDetails({ params }: { params: PageProps<"/jobs/[id]">["params"
 }
 
 function ApplyButton({ job, full = false }: { job: Job; full?: boolean }) {
+  if (!job.apply_url) {
+    return (
+      <a href="#apply" className={`btn-primary py-3 ${full ? "mt-5 w-full" : "px-6"}`}>
+        Apply now
+      </a>
+    );
+  }
   return (
     <a
       href={job.apply_url}
@@ -125,7 +146,7 @@ function Row({ label, value }: { label: string; value: string | null }) {
   return (
     <div className="flex justify-between gap-4 border-b border-slate-100 pb-2 last:border-0">
       <dt className="text-slate-500">{label}</dt>
-      <dd className="text-right font-medium text-navy-800">{value}</dd>
+      <dd className="text-right font-medium text-ink">{value}</dd>
     </div>
   );
 }
@@ -157,13 +178,55 @@ function JobPostingSchema({ job }: { job: Job }) {
             address: { "@type": "PostalAddress", addressLocality: job.location ?? undefined, addressCountry: "BD" },
           },
         }),
-    directApply: false,
+    directApply: !job.apply_url,
     url: `${site.url}/jobs/${job.id}`,
   };
   return (
     <script
       type="application/ld+json"
       dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }}
+    />
+  );
+}
+
+/** Shows the right thing for whoever is looking: log-in prompt, the form, or "already applied". */
+async function ApplyArea({ jobId }: { jobId: string }) {
+  const user = await getCurrentUser();
+  if (!user) {
+    return (
+      <div>
+        <p className="text-sm text-slate-700">Create a free account to apply. It takes a minute, and you can reuse your CV for other jobs.</p>
+        <div className="mt-4 flex flex-wrap gap-3">
+          <Link href={`/signup`} className="btn-primary">Sign up to apply</Link>
+          <Link href={`/login?next=/jobs/${jobId}%23apply`} className="btn-secondary">Log in</Link>
+        </div>
+      </div>
+    );
+  }
+  if (user.profile.role !== "applicant") {
+    return <p className="text-sm text-slate-600">You&apos;re signed in as a {user.profile.role}. Only job seeker accounts can apply.</p>;
+  }
+  const supabase = await createSupabaseServer();
+  const { data: existing } = await supabase
+    .from("applications").select("status, created_at").eq("job_id", jobId).eq("applicant_id", user.id).maybeSingle();
+  if (existing) {
+    return (
+      <p className="flex flex-wrap items-center gap-2 text-sm text-slate-700">
+        You applied on {formatDate(existing.created_at)}. Status: <StatusBadge status={existing.status} />
+        <Link href="/account" className="font-semibold text-brand-700 hover:underline">My applications →</Link>
+      </p>
+    );
+  }
+  return (
+    <ApplyForm
+      jobId={jobId}
+      defaults={{
+        name: user.profile.full_name ?? "",
+        phone: user.profile.phone ?? "",
+        email: user.email,
+        hasCv: Boolean(user.profile.cv_path),
+        hasPhoto: Boolean(user.profile.photo_path),
+      }}
     />
   );
 }

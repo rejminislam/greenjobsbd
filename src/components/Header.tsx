@@ -1,61 +1,72 @@
-"use client";
-
 import Link from "next/link";
-import { useState } from "react";
+import { Suspense } from "react";
+import { displayName, getCurrentUser } from "@/lib/auth";
 import { mainNav, moreNav } from "@/lib/site";
+import { AccountMenu } from "./AccountMenu";
+import { MobileMenu } from "./MobileMenu";
+import { ThemeToggle } from "./ThemeToggle";
 
 export function Header() {
-  const [open, setOpen] = useState(false);
-  const close = () => setOpen(false);
-
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
-      <div className="container-page flex h-16 items-center justify-between gap-4">
-        <Link href="/" className="flex items-center gap-2 font-bold text-navy-800" onClick={close}>
+    <header className="sticky top-0 z-40 border-b border-slate-200 bg-surface/95 backdrop-blur">
+      <div className="container-page flex h-16 items-center gap-3">
+        <Link href="/" className="flex shrink-0 items-center gap-2 font-bold text-ink">
           <Logo />
           <span className="text-lg"><span className="text-brand-600">Green</span>Jobs<span className="text-teal-600">BD</span></span>
         </Link>
 
-        <nav className="hidden items-center gap-5 text-sm font-medium lg:flex" aria-label="Main">
+        {/* Main menu, centred in the space between the logo and the account area */}
+        <nav className="hidden flex-1 items-center justify-center gap-0.5 lg:flex" aria-label="Main">
           {mainNav.map((item) => (
-            <Link key={item.href} href={item.href} className="text-navy-800 hover:text-brand-700">
+            <Link key={item.href} href={item.href} className="nav-link px-2.5 xl:px-3">
               {item.label}
             </Link>
           ))}
-          <Link href="/employers" className="btn-primary">
-            Post a job
-          </Link>
         </nav>
 
-        <button
-          type="button"
-          className="btn border border-slate-300 lg:hidden"
-          aria-expanded={open}
-          aria-controls="mobile-menu"
-          onClick={() => setOpen(!open)}
-        >
-          {open ? "Close" : "Menu"}
-        </button>
+        <div className="ml-auto flex items-center gap-2 lg:ml-0">
+          <ThemeToggle />
+          <Suspense fallback={<AccountButtons role={null} name={null} />}>
+            <AccountArea />
+          </Suspense>
+          <MobileMenu items={[...mainNav, ...moreNav]} />
+        </div>
       </div>
-
-      {open && (
-        <nav id="mobile-menu" className="border-t border-slate-200 bg-white lg:hidden" aria-label="Mobile">
-          <ul className="container-page grid gap-1 py-3">
-            {[...mainNav, ...moreNav].map((item) => (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  onClick={close}
-                  className="block rounded-lg px-3 py-2 text-slate-700 hover:bg-brand-50"
-                >
-                  {item.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      )}
     </header>
+  );
+}
+
+// Reads the login, so it loads just after the rest of the header.
+async function AccountArea() {
+  const user = await getCurrentUser();
+  return <AccountButtons role={user?.profile.role ?? null} name={user ? displayName(user) : null} />;
+}
+
+function AccountButtons({ role, name }: { role: string | null; name: string | null }) {
+  // Job seekers and visitors see "Find a job"; recruiters and admins see "Post a job".
+  const hiring = role === "recruiter" || role === "admin";
+  return (
+    <>
+      <Link href={hiring ? "/employers" : "/jobs"} className="btn-primary hidden sm:inline-flex">
+        {hiring ? "Post a job" : "Find a job"}
+      </Link>
+      {name && role ? (
+        <AccountMenu name={name} role={role} />
+      ) : (
+        <Link href="/login" className="btn-secondary gap-1.5" aria-label="Log in or sign up">
+          <PersonIcon />
+          <span className="hidden sm:inline">Log in</span>
+        </Link>
+      )}
+    </>
+  );
+}
+
+function PersonIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+      <circle cx="12" cy="8" r="4" /><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" />
+    </svg>
   );
 }
 

@@ -2,7 +2,7 @@
 const colours = [
   "bg-brand-100 text-brand-800",
   "bg-teal-100 text-teal-700",
-  "bg-navy-100 text-navy-800",
+  "bg-navy-50 text-navy-700",
   "bg-accent-100 text-accent-700",
 ];
 

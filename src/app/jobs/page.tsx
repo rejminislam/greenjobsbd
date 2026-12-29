@@ -98,7 +98,7 @@ async function JobResults({ searchParams }: { searchParams: Search }) {
 
         <div>
           <p className="text-sm text-slate-600">
-            <strong className="text-navy-800">{jobs.length}</strong> green {jobs.length === 1 ? "job" : "jobs"}
+            <strong className="text-ink">{jobs.length}</strong> green {jobs.length === 1 ? "job" : "jobs"}
             {f.q && <> for &ldquo;{f.q}&rdquo;</>}
             {f.location && <> in {f.location}</>}
           </p>
@@ -107,7 +107,7 @@ async function JobResults({ searchParams }: { searchParams: Search }) {
           </div>
           {jobs.length === 0 && (
             <div className="card mt-4 text-slate-700">
-              <p className="font-semibold text-navy-800">No jobs match these filters yet.</p>
+              <p className="font-semibold text-ink">No jobs match these filters yet.</p>
               <p className="mt-1 text-sm">
                 Try fewer filters or a broader keyword such as &ldquo;solar&rdquo;, &ldquo;ESG&rdquo; or &ldquo;climate&rdquo;. Or{" "}
                 <Link href="/talent-pool" className="text-brand-700 underline">join the talent pool</Link> and we&apos;ll tell you when

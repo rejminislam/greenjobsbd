@@ -21,6 +21,7 @@ export const sampleJobs: Job[] = [
     apply_url: "https://example.com",
     deadline: "2027-01-31",
     source: "Sample",
+    posted_by: null,
     created_at: created,
   },
   {
@@ -37,6 +38,7 @@ export const sampleJobs: Job[] = [
     apply_url: "https://example.com",
     deadline: "2027-02-15",
     source: "Sample",
+    posted_by: null,
     created_at: created,
   },
   {
@@ -52,6 +54,7 @@ export const sampleJobs: Job[] = [
     apply_url: "https://example.com",
     deadline: null,
     source: "Sample",
+    posted_by: null,
     created_at: created,
   },
   {
@@ -67,6 +70,7 @@ export const sampleJobs: Job[] = [
     apply_url: "https://example.com",
     deadline: "2027-01-20",
     source: "Sample",
+    posted_by: null,
     created_at: created,
   },
 ];

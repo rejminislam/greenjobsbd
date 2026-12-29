@@ -1,28 +1,24 @@
 "use client";
 
-import { useActionState } from "react";
-import { submitJob } from "@/app/actions";
+import { useActionState, useState } from "react";
+import { postJob } from "@/app/account/actions";
 import { experienceLevels, jobCategories, jobTypes, popularLocations } from "@/lib/site";
-import { FormMessage, Honeypot } from "./FormMessage";
+import { FormMessage } from "./FormMessage";
 
-export function JobSubmitForm() {
-  const [state, action, pending] = useActionState(submitJob, null);
-
-  if (state?.ok) return <FormMessage state={state} />;
+/** The "Post a green job" form for logged-in recruiters. */
+export function JobSubmitForm({ company }: { company: string | null }) {
+  const [state, action, pending] = useActionState(postJob, null);
+  const [mode, setMode] = useState<"site" | "external">("site");
 
   return (
     <form action={action} className="grid gap-6">
-      <Honeypot />
       <fieldset className="grid gap-4 sm:grid-cols-2">
-        <legend className="mb-2 text-lg font-semibold text-navy-800">About you</legend>
-        <Field label="Organisation" name="organisation" required />
-        <Field label="Your name" name="contact_name" required />
-        <Field label="Your email" name="contact_email" type="email" required hint="We'll only use this to contact you about this job." />
-        <Field label="Phone (optional)" name="contact_phone" type="tel" />
-      </fieldset>
-
-      <fieldset className="grid gap-4 sm:grid-cols-2">
-        <legend className="mb-2 text-lg font-semibold text-navy-800">The job</legend>
+        <legend className="mb-2 text-lg font-semibold text-ink">The job</legend>
+        {company ? (
+          <p className="text-sm text-slate-600 sm:col-span-2">Posting for <strong className="text-ink">{company}</strong></p>
+        ) : (
+          <Field label="Organisation" name="organisation" required className="sm:col-span-2" />
+        )}
         <Field label="Job title" name="title" required className="sm:col-span-2" placeholder="e.g. Solar Site Engineer" />
         <Select label="Sector" name="category" required options={jobCategories.map((c) => [c.value, c.label])} />
         <Select label="Job type" name="job_type" options={jobTypes.map((t) => [t, t])} />
@@ -39,14 +35,23 @@ export function JobSubmitForm() {
           <textarea id="description" name="description" rows={8} required minLength={30} maxLength={5000} className="input"
             placeholder="Main responsibilities, requirements, and anything that makes this a green role." />
         </div>
-        <Field label="How to apply: link or email" name="apply_url" required className="sm:col-span-2"
-          placeholder="https://yourcompany.com/careers/... or jobs@yourcompany.com" />
       </fieldset>
 
-      <label className="flex items-start gap-2 text-sm">
-        <input type="checkbox" name="consent" required className="mt-0.5 h-4 w-4 accent-brand-600" />
-        I confirm this is a real vacancy and I&apos;m allowed to post it. GreenJobsBD may edit it for length and clarity.
-      </label>
+      <fieldset className="grid gap-3">
+        <legend className="mb-2 text-lg font-semibold text-ink">How should people apply?</legend>
+        {([
+          ["site", "Through GreenJobsBD (recommended)", "Applicants send their CV here and you see them all in your account."],
+          ["external", "On our own website or by email", "We link to your careers page or email address instead."],
+        ] as const).map(([value, title, text]) => (
+          <label key={value} className={`flex cursor-pointer gap-3 rounded-lg border p-3 text-sm transition ${mode === value ? "border-brand-600 bg-brand-50" : "border-slate-300 hover:border-teal-400"}`}>
+            <input type="radio" name="apply_mode" value={value} checked={mode === value} onChange={() => setMode(value)} className="mt-1 accent-brand-600" />
+            <span><span className="block font-semibold text-ink">{title}</span><span className="text-slate-600">{text}</span></span>
+          </label>
+        ))}
+        {mode === "external" && (
+          <Field label="Application link or email" name="apply_url" required placeholder="https://yourcompany.com/careers/... or jobs@yourcompany.com" />
+        )}
+      </fieldset>
 
       <div>
         <button type="submit" className="btn-primary px-6 py-3" disabled={pending}>
@@ -59,13 +64,12 @@ export function JobSubmitForm() {
 }
 
 function Field({
-  label, name, hint, className = "", ...props
-}: { label: string; name: string; hint?: string; className?: string } & React.InputHTMLAttributes<HTMLInputElement>) {
+  label, name, className = "", ...props
+}: { label: string; name: string; className?: string } & React.InputHTMLAttributes<HTMLInputElement>) {
   return (
     <div className={className}>
       <label htmlFor={name} className="label">{label}</label>
       <input id={name} name={name} className="input" {...props} />
-      {hint && <p className="mt-1 text-xs text-slate-500">{hint}</p>}
     </div>
   );
 }

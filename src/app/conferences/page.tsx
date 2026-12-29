@@ -38,7 +38,7 @@ export default async function ConferencesPage() {
                     {e.event_type && <span className="badge bg-teal-50 text-teal-700">{e.event_type}</span>}
                     {e.is_online && <span className="badge bg-navy-50 text-navy-700">Online</span>}
                   </div>
-                  <h2 className="mt-2 text-lg font-semibold text-navy-800">{e.title}</h2>
+                  <h2 className="mt-2 text-lg font-semibold text-ink">{e.title}</h2>
                   <p className="text-sm text-slate-600">
                     {start.full}
                     {e.end_date && e.end_date !== e.start_date ? ` to ${day(e.end_date).full}` : ""}

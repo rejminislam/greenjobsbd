@@ -238,7 +238,8 @@ The site works fully on the free `.vercel.app` address, so you can skip this par
 | I want to… | Edit |
 | --- | --- |
 | Add/remove jobs, courses, scholarships, tenders, events | Supabase Table Editor (no code) |
-| Approve a job an employer posted | Supabase → `job_submissions` → set `status` to `approved` (it's copied into `jobs` automatically) |
+| Approve a recruiter or a job they posted | log in as admin → **/admin** → **Approvals** tab |
+| Add another admin | Part 11.2 |
 | See talent pool, newsletter and contact submissions | Supabase → `signups`, `newsletter_subscribers`, `contact_messages` (Export to CSV from there) |
 | Change colours (Devtale navy, turquoise and green) | top of `src/app/globals.css` |
 | **Replace the yellow-highlighted placeholders** (contact email, Facebook, LinkedIn, Instagram) | the **⚠️ PLACEHOLDERS** block at the top of `src/lib/site.ts` |
@@ -288,3 +289,60 @@ Supabase → Table Editor → each table → **Export → CSV** weekly until you
 | Thu 24 – Mon 28 Dec: pages and forms | Already built; adjust text, colours, logo (Part 8) |
 | Tue 29 Dec: SEO, analytics, email | Part 7 (titles and sitemap are already built) |
 | Wed 30 Dec: testing | Test every page on phone and laptop; Chrome → DevTools → Lighthouse |
+
+---
+
+## Part 11: Accounts, admin dashboard and email summaries
+
+The site has three kinds of accounts:
+- **Job seekers** (the default). Anyone can search; an account is needed only to apply. They apply with name, phone, optional email, a CV (PDF, up to 3 MB), an optional photo and an optional cover letter.
+- **Recruiters** sign up with "Hire talent". An admin approves the account, then each job they post is approved before it shows. They see their applicants, open CVs and set a status (Shortlisted, Interview, and so on), which the job seeker sees in their account.
+- **Admins** use **/admin** to approve recruiters and jobs, see every account's details, read messages, and read the summaries.
+
+### 11.1 Update the database (once, after pulling this version)
+1. Supabase → **SQL Editor** → **New query**.
+2. Paste the whole of `supabase/schema.sql` and press **Run**. It's safe to run again; it only adds what's missing (accounts, applications, the `cvs` and `photos` storage buckets, and the security rules).
+
+### 11.2 Make yourself an admin
+1. Open the site and **sign up** normally with the admin's email address.
+2. In the SQL Editor, run (with the real address):
+   ```sql
+   update public.profiles set role = 'admin', recruiter_status = null
+   where email in ('admin@example.com');
+   ```
+3. Log out and log in again at **/admin/login**. To add more admins later, have them sign up, then put several addresses in the brackets: `('a@x.org', 'b@x.org')`.
+
+Nobody can make themselves an admin from the website; the database blocks it.
+
+### 11.3 Supabase Auth settings
+Supabase → **Authentication**:
+1. **Sign In / Providers → Email**: turn **Confirm email** OFF, then **Save**. Supabase's built-in email only reaches your own team members (about 2 emails an hour), so confirmation emails would never reach real visitors. With it off, people are logged in right after signing up.
+2. **URL Configuration**: set **Site URL** to `https://greenjobsbd.vercel.app` and add these **Redirect URLs**: `https://greenjobsbd.vercel.app/**` and `http://localhost:3000/**`.
+
+"Forgot password" emails use the same built-in sender, so they only reach team members until an email service is connected (11.4). Until then an admin can help someone reset their password from Supabase → Authentication → Users.
+
+### 11.4 Email summaries (ready, switched off for now)
+The **Summaries** tab in /admin always shows both summaries:
+- **Site summary**: what happened in the last 12 hours.
+- **Requests**: recruiters and jobs waiting for approval (meant for every 6 hours; skipped when nothing is waiting).
+
+To have them emailed later you need an email service and a scheduler:
+1. Create a free [Resend](https://resend.com) account and verify a domain you control (for example `devtale.org`; the Devtale IT person adds a few DNS records).
+2. In Vercel → Project → **Settings → Environment Variables**, add:
+   | Name | Value |
+   | --- | --- |
+   | `CRON_SECRET` | any long random text |
+   | `SUPABASE_SECRET_KEY` | Supabase → Project Settings → API Keys → secret key (never share it) |
+   | `RESEND_API_KEY` | from Resend |
+   | `DIGEST_FROM` | e.g. `GreenJobsBD <alerts@devtale.org>` |
+   | `DIGEST_TO` | the admin address(es), comma-separated |
+   Then **Redeploy**.
+3. Vercel's free plan runs scheduled jobs only once a day, so use a free scheduler such as cron-job.org with two jobs, each sending the header `Authorization: Bearer <your CRON_SECRET>`:
+   - every 12 hours: `https://greenjobsbd.vercel.app/api/digest?kind=summary`
+   - every 6 hours: `https://greenjobsbd.vercel.app/api/digest?kind=requests`
+
+### 11.5 Push a new version live
+1. In the project folder run `npm install` (new packages were added), then `npm run dev` and try it at http://localhost:3000.
+2. If `supabase/schema.sql` changed, run it again in the SQL Editor (11.1).
+3. GitHub Desktop → write a summary → **Commit to main** → **Push origin**.
+4. Vercel builds and publishes automatically in 1–2 minutes. Check the **Deployments** tab; a red "Error" there shows the reason in its build log.

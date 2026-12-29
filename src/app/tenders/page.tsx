@@ -26,7 +26,7 @@ export default async function TendersPage() {
               <CompanyAvatar name={t.buyer} />
               <div className="min-w-0 flex-1">
                 <p className="text-sm text-slate-600">{t.buyer}{t.location ? ` · ${t.location}` : ""}</p>
-                <h2 className="text-lg font-semibold text-navy-800">{t.title}</h2>
+                <h2 className="text-lg font-semibold text-ink">{t.title}</h2>
                 {t.description && <p className="mt-1 text-sm text-slate-700">{t.description}</p>}
                 <div className="mt-2 flex flex-wrap gap-2">
                   {t.tender_type && <span className="badge bg-navy-50 text-navy-700">{t.tender_type}</span>}

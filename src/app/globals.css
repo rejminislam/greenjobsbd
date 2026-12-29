@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Dark mode: active when <html data-theme="dark">. Use it as `dark:` in class names. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 /*
   BRAND COLOURS
   Taken from the Devtale visiting card (navy + turquoise), plus a green that
@@ -41,31 +44,81 @@
   --color-accent-500: #f59e0b;
   --color-accent-700: #b45309;
 
+  /* Surfaces and heading text: these flip in dark mode */
+  --color-surface: #ffffff;
+  --color-ink: #1d2e62;
+
   --font-sans: var(--font-jakarta);
 }
 
-body {
-  @apply bg-white text-slate-800;
+/*
+  DARK MODE
+  Instead of writing a dark version of every class, dark mode swaps the
+  light colours for dark ones (and dark text for light text) right here.
+  Hero sections and the footer stay navy in both modes.
+*/
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-surface: #111c33;
+  --color-ink: #e8edf8;
+
+  --color-slate-50: #0c1528;
+  --color-slate-100: #18243d;
+  --color-slate-200: #26344f;
+  --color-slate-300: #3a4a68;
+  --color-slate-400: #6b7a96;
+  --color-slate-500: #94a3b8;
+  --color-slate-600: #b4c0d3;
+  --color-slate-700: #cbd5e1;
+  --color-slate-800: #e2e8f0;
+
+  --color-navy-50: #17233f;
+  --color-navy-700: #b7c2e3;
+
+  --color-brand-50: #0f2b21;
+  --color-brand-100: #133a2c;
+  --color-brand-700: #5fd6a0;
+  --color-brand-800: #7fe0b4;
+
+  --color-teal-50: #0f2c35;
+  --color-teal-100: #13404b;
+  --color-teal-700: #8be3ee;
+
+  --color-accent-100: #3b2a07;
+  --color-accent-700: #fcd34d;
 }
 
-/* Reusable bits, so pages stay short. Use them like any Tailwind class. */
+body {
+  @apply bg-surface text-slate-800 transition-colors;
+}
+
+/*
+  Reusable bits, so pages stay short. Use them like any Tailwind class.
+  Hover "glow": green buttons light up in the complementary Devtale turquoise.
+*/
 @utility container-page {
   @apply mx-auto w-full max-w-6xl px-4 sm:px-6;
 }
 @utility btn {
-  @apply inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 disabled:opacity-60;
+  @apply inline-flex cursor-pointer items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60;
 }
 @utility btn-primary {
-  @apply btn bg-brand-600 text-white hover:bg-brand-700;
+  @apply btn bg-brand-600 text-white hover:-translate-y-px hover:bg-teal-400 hover:text-navy-900 hover:shadow-[0_0_18px_2px] hover:shadow-teal-400/60;
 }
 @utility btn-secondary {
-  @apply btn border border-brand-600 bg-white text-brand-700 hover:bg-brand-50;
+  @apply btn border border-brand-600 bg-surface text-brand-700 hover:-translate-y-px hover:border-teal-400 hover:bg-teal-50 hover:text-teal-700 hover:shadow-[0_0_14px_1px] hover:shadow-teal-400/40;
+}
+@utility btn-light {
+  @apply btn bg-white text-brand-700 hover:-translate-y-px hover:bg-teal-400 hover:text-navy-900 hover:shadow-[0_0_20px_2px] hover:shadow-teal-300/70;
+}
+@utility nav-link {
+  @apply rounded-full px-3 py-1.5 text-sm font-medium text-ink transition-all duration-200 hover:bg-teal-50 hover:text-teal-700 hover:shadow-[0_0_12px_1px] hover:shadow-teal-400/40;
 }
 @utility card {
-  @apply rounded-xl border border-slate-200 bg-white p-5 shadow-sm;
+  @apply rounded-xl border border-slate-200 bg-surface p-5 shadow-sm;
 }
 @utility input {
-  @apply w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200;
+  @apply w-full rounded-lg border border-slate-300 bg-surface px-3 py-2 text-sm text-slate-800 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200;
 }
 @utility label {
   @apply mb-1 block text-sm font-medium text-slate-700;

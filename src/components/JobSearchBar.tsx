@@ -7,7 +7,7 @@ import { popularLocations } from "@/lib/site";
 export function JobSearchBar({ q = "", location = "", large = false }: { q?: string; location?: string; large?: boolean }) {
   const field = `input border-0 bg-transparent shadow-none focus:ring-0 ${large ? "py-3 text-base" : ""}`;
   return (
-    <form action="/jobs" role="search" className="flex flex-col gap-2 rounded-xl bg-white p-2 shadow-lg ring-1 ring-slate-200 sm:flex-row sm:items-center">
+    <form action="/jobs" role="search" className="flex flex-col gap-2 rounded-xl bg-surface p-2 shadow-lg ring-1 ring-slate-200 sm:flex-row sm:items-center">
       <label className="flex flex-1 items-center gap-2 px-2">
         <SearchIcon />
         <span className="sr-only">Job title, keyword or company</span>

@@ -33,11 +33,11 @@ async function PostBody({ params }: { params: PageProps<"/blog/[slug]">["params"
   return (
     <article className="mt-6">
       <p className="text-sm text-slate-500">{formatDate(post.date)}</p>
-      <h1 className="mt-2 text-3xl font-bold text-navy-800 sm:text-4xl">{post.title}</h1>
+      <h1 className="mt-2 text-3xl font-bold text-ink sm:text-4xl">{post.title}</h1>
       <div className="mt-6 space-y-4 leading-relaxed text-slate-700">
         {post.body.split(/\n\s*\n/).map((block, i) =>
           block.startsWith("## ") ? (
-            <h2 key={i} className="pt-4 text-xl font-bold text-navy-800">{block.slice(3)}</h2>
+            <h2 key={i} className="pt-4 text-xl font-bold text-ink">{block.slice(3)}</h2>
           ) : (
             <p key={i}>{block}</p>
           ),

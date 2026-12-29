@@ -5,7 +5,7 @@
 export function Editable({ flagged, children }: { flagged: boolean; children: React.ReactNode }) {
   if (!flagged) return <>{children}</>;
   return (
-    <mark className="rounded bg-yellow-300 px-1 text-slate-900" title="Placeholder: edit in src/lib/site.ts">
+    <mark className="rounded bg-yellow-300 px-1 text-ink" title="Placeholder: edit in src/lib/site.ts">
       {children}
     </mark>
   );

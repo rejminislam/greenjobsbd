@@ -20,7 +20,7 @@ export default function TalentPoolPage() {
           <TalentPoolForm />
         </div>
         <aside className="card h-fit bg-brand-50 text-sm text-slate-700">
-          <h2 className="font-semibold text-navy-800">What happens next?</h2>
+          <h2 className="font-semibold text-ink">What happens next?</h2>
           <ul className="mt-3 list-disc space-y-2 pl-5">
             <li>We save your details securely. Only the GreenJobsBD team can see them.</li>
             <li>We contact you when a matching role or opportunity comes up.</li>
